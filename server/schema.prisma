@@ -14,5 +14,6 @@ model Message {
   created_at DateTime @default(now()) @map("created_at")
   updated_at DateTime @updatedAt @map("updated_at")
   content    String
+  category   String
   entities   String[]
 }

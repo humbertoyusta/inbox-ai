@@ -1,7 +1,7 @@
 from prisma_client import prisma
 
 
-async def preprocess_and_store_message(source: str, content: str) -> int:
+async def preprocess_and_store_message(source: str, content: str, category: str, entities: list[str]) -> int:
     try:
         await prisma.connect()
 
@@ -9,7 +9,8 @@ async def preprocess_and_store_message(source: str, content: str) -> int:
             data={
                 "source": source,
                 "content": content,
-                "entities": []
+                "category": category,
+                "entities": entities,
             }
         )
 

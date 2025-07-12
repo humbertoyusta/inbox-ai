@@ -3,6 +3,7 @@ import time
 import pickle
 import logging
 import base64
+import traceback
 from typing import List, Dict, Set, Optional
 from datetime import datetime, timedelta
 
@@ -156,17 +157,20 @@ class GmailWatcher:
         self.seen_messages.update(existing_ids)
 
         while True:
-            current_ids = self.list_unread_message_ids()
-            new_message_ids = [msg_id for msg_id in current_ids if msg_id not in self.seen_messages]
+            try:
+                current_ids = self.list_unread_message_ids()
+                new_message_ids = [msg_id for msg_id in current_ids if msg_id not in self.seen_messages]
 
-            for msg_id in new_message_ids:
-                email_data = self.get_message_details(msg_id)
-                if email_data:
-                    self.print_email_to_console(email_data)
-                    self.seen_messages.add(msg_id)
+                for msg_id in new_message_ids:
+                    email_data = self.get_message_details(msg_id)
+                    if email_data:
+                        self.print_email_to_console(email_data)
+                        self.seen_messages.add(msg_id)
 
-            if new_message_ids:
-                logger.info(f"Processed {len(new_message_ids)} new emails")
+                if new_message_ids:
+                    logger.info(f"Processed {len(new_message_ids)} new emails")
+            except HttpError:
+                logger.error(f"Error while processing emails:\n{traceback.format_exc()}")
 
             time.sleep(poll_interval)
 

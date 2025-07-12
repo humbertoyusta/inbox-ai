@@ -6,6 +6,7 @@ from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
 
 from messages_crud import preprocess_and_store_message
+from preprocessor_voice import process_and_store_voice
 
 
 logging.basicConfig(
@@ -52,7 +53,7 @@ class TelegramBot:
             user_info = update.effective_user
             enhanced_content = f"From: {user_info.username or user_info.first_name} (ID: {user_info.id})\n{message_text}"
 
-            await preprocess_and_store_message(source="telegram", content=enhanced_content)
+            await preprocess_and_store_message(source="TELEGRAM", content=enhanced_content)
             await update.message.reply_text("Message stored successfully in InboxAI! ✅")
 
         except Exception as e:
@@ -62,7 +63,29 @@ class TelegramBot:
             )
 
     async def handle_voice_message(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await update.message.reply_text("Voice messages are not implemented yet.")
+        try:
+            voice = update.message.voice
+            if not voice:
+                logger.error("No voice message found.")
+                return
+
+            file_obj = await context.bot.get_file(voice.file_id)
+            file_bytes = await file_obj.download_as_bytearray()
+
+            message_id = await process_and_store_voice(
+                source="TELEGRAM",
+                file_bytes=file_bytes,
+            )
+
+            await update.message.reply_text(
+                f"Voice message transcribed and stored successfully!"
+            )
+
+        except Exception:
+            logger.error(f"Error processing voice message:\n{traceback.format_exc()}")
+            await update.message.reply_text(
+                "Sorry, there was an error processing your voice message. Please try again later."
+            )
 
     async def handle_unsupported_format_message(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("Sorry, unsupported message type, only text and voice are supported for now.")

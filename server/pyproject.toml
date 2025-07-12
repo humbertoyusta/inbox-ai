@@ -1,0 +1,23 @@
+[project]
+name = "inbox-ai-server"
+version = "0.1.0"
+description = "Backend server for Inbox AI"
+requires-python = ">=3.10"
+authors = [
+    { name = "Humberto Yusta", email = "humbertoyusta02@gmail.com" }
+]
+
+dependencies = [
+  "fastapi>=0.116.0,<0.117.0",
+  "python-telegram-bot>=22.0,<23.0",
+  "google-api-python-client>=2.150.0,<3.0.0",
+  "google-auth>=2.35.0,<3.0.0",
+  "google-auth-oauthlib>=1.2.0,<2.0.0",
+  "openai-whisper>=20250625",
+  "prisma>=0.15.0,<0.16.0",
+  "psycopg[binary]>=3.1,<4.0",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"

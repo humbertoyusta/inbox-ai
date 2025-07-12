@@ -27,6 +27,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
     title: "Inbox AI",
     description: "AI-powered inbox management and message processing",
+    icons: {
+        icon: "/favicon.svg",
+    },
 };
 
 export default function RootLayout({

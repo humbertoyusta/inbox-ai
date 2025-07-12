@@ -27,7 +27,7 @@ export default function Home() {
                 </Toolbar>
             </AppBar>
 
-            <Container maxWidth="xl" sx={{ mt: 3 }}>
+            <Container maxWidth="xl" sx={{ mt: 3, mb: 4 }}>
                 <FilterBar
                     selectedSource={selectedSource}
                     selectedCategory={selectedCategory}

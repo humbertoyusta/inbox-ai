@@ -13,7 +13,7 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
-from messages_crud import preprocess_and_store_message
+from preprocessor_text import preprocess_and_store_text
 
 SCOPES = ['https://www.googleapis.com/auth/gmail.readonly']
 
@@ -131,26 +131,6 @@ class GmailWatcher:
             else:
                 return '[No body content]'
 
-    def print_email_to_console(self, email_data: Dict):
-        print("\n" + "="*60)
-        print("📧 NEW EMAIL RECEIVED")
-        print("="*60)
-        print(f"📨 From: {email_data['from']}")
-        print(f"📋 Subject: {email_data['subject']}")
-        print(f"📅 Date: {email_data['date']}")
-        print(f"🔍 Snippet: {email_data['snippet']}")
-        print("-"*60)
-        print("📄 Body Preview:")
-
-        body = email_data['body'][:500]
-        if len(email_data['body']) > 500:
-            body += "\n... [truncated]"
-        print(body)
-
-        print("="*60)
-        print(f"🕐 Processed at: {email_data['timestamp']}")
-        print("="*60 + "\n")
-
     async def watch_for_new_emails(self, poll_interval: int = POLL_INTERVAL):
         logger.info(f"Starting Gmail watcher with {poll_interval} second polling interval...")
 
@@ -167,8 +147,8 @@ class GmailWatcher:
                 for msg_id in new_message_ids:
                     email_data = self.get_message_details(msg_id)
                     if email_data:
-                        self.print_email_to_console(email_data)
-                        await preprocess_and_store_message("GMAIL", email_data['body'])
+                        await preprocess_and_store_text("GMAIL", email_data['body'])
+                        logger.info("Processed email successfully.")
                         self.seen_messages.add(msg_id)
 
                 if new_message_ids:

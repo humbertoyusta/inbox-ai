@@ -5,8 +5,8 @@ import traceback
 from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
 
-from messages_crud import preprocess_and_store_message
 from preprocessor_voice import process_and_store_voice
+from preprocessor_text import preprocess_and_store_text
 
 
 logging.basicConfig(
@@ -49,13 +49,8 @@ class TelegramBot:
 
     async def handle_text_message(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         try:
-            message_text = update.message.text
-            user_info = update.effective_user
-            enhanced_content = f"From: {user_info.username or user_info.first_name} (ID: {user_info.id})\n{message_text}"
-
-            await preprocess_and_store_message(source="TELEGRAM", content=enhanced_content)
+            await preprocess_and_store_text(source="TELEGRAM", content=update.message.text)
             await update.message.reply_text("Message stored successfully in InboxAI! ✅")
-
         except Exception as e:
             logger.error(f"Error processing message: {traceback.format_exc()}")
             await update.message.reply_text(

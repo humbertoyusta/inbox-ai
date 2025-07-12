@@ -4,7 +4,8 @@ import asyncio
 import logging
 import traceback
 from openai import AsyncOpenAI
-from messages_crud import preprocess_and_store_message
+
+from preprocessor_text import preprocess_and_store_text
 
 
 logger = logging.getLogger(__name__)
@@ -40,7 +41,7 @@ async def process_and_store_voice(source: str, file_bytes: bytes) -> int:
         if not transcribed_text:
             transcribed_text = "[No speech detected]"
 
-        message_id = await preprocess_and_store_message(
+        message_id = await preprocess_and_store_text(
             source=source,
             content=transcribed_text,
         )

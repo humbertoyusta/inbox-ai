@@ -14,6 +14,7 @@ import InboxTable from '@/components/InboxTable';
 export default function Home() {
     const [selectedCategory, setSelectedCategory] = useState<string>('');
     const [selectedEntities, setSelectedEntities] = useState<string[]>([]);
+    const [selectedDate, setSelectedDate] = useState<Date | null>(null);
 
     return (
         <Box sx={{ flexGrow: 1 }}>
@@ -29,13 +30,16 @@ export default function Home() {
                 <FilterBar
                     selectedCategory={selectedCategory}
                     selectedEntities={selectedEntities}
+                    selectedDate={selectedDate}
                     onCategoryChange={setSelectedCategory}
                     onEntitiesChange={setSelectedEntities}
+                    onDateChange={setSelectedDate}
                 />
 
                 <InboxTable
                     selectedCategory={selectedCategory}
                     selectedEntities={selectedEntities}
+                    selectedDate={selectedDate}
                 />
             </Container>
         </Box>

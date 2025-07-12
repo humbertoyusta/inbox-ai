@@ -22,9 +22,10 @@ import { fetchMessages, Message, SortColumn, SortOrder } from '@/api/api';
 interface InboxTableProps {
     selectedCategory: string;
     selectedEntities: string[];
+    selectedDate: Date | null;
 }
 
-export default function InboxTable({ selectedCategory, selectedEntities }: InboxTableProps) {
+export default function InboxTable({ selectedCategory, selectedEntities, selectedDate }: InboxTableProps) {
     const [messages, setMessages] = useState<Message[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -39,7 +40,8 @@ export default function InboxTable({ selectedCategory, selectedEntities }: Inbox
                 selectedCategory || undefined,
                 selectedEntities.length > 0 ? selectedEntities : undefined,
                 sortBy,
-                sortOrder
+                sortOrder,
+                selectedDate ? selectedDate.toISOString() : undefined
             );
             setMessages(response.messages);
         } catch (err) {
@@ -51,7 +53,7 @@ export default function InboxTable({ selectedCategory, selectedEntities }: Inbox
 
     useEffect(() => {
         loadMessages();
-    }, [selectedCategory, selectedEntities, sortBy, sortOrder]);
+    }, [selectedCategory, selectedEntities, selectedDate, sortBy, sortOrder]);
 
     const handleSort = (column: SortColumn) => {
         if (sortBy === column) {
@@ -75,8 +77,7 @@ export default function InboxTable({ selectedCategory, selectedEntities }: Inbox
         { key: 'id', label: 'ID', width: '80px' },
         { key: 'source', label: 'Source', width: '120px' },
         { key: 'category', label: 'Category', width: '120px' },
-        { key: 'created_at', label: 'Created', width: '180px' },
-        { key: 'updated_at', label: 'Updated', width: '180px' },
+        { key: 'created_at', label: 'Sent at', width: '180px' },
     ];
 
     if (loading) {
@@ -127,7 +128,7 @@ export default function InboxTable({ selectedCategory, selectedEntities }: Inbox
                 <TableBody>
                     {messages.length === 0 ? (
                         <TableRow>
-                            <TableCell colSpan={7} sx={{ textAlign: 'center', py: 4 }}>
+                            <TableCell colSpan={6} sx={{ textAlign: 'center', py: 4 }}>
                                 <Typography variant="body2" color="text.secondary">
                                     No messages found
                                 </Typography>
@@ -143,9 +144,6 @@ export default function InboxTable({ selectedCategory, selectedEntities }: Inbox
                                 </TableCell>
                                 <TableCell sx={{ fontSize: '0.875rem' }}>
                                     {formatDate(message.created_at)}
-                                </TableCell>
-                                <TableCell sx={{ fontSize: '0.875rem' }}>
-                                    {formatDate(message.updated_at)}
                                 </TableCell>
                                 <TableCell sx={{ maxWidth: '300px' }}>
                                     <Typography

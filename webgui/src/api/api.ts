@@ -25,7 +25,8 @@ export async function fetchMessages(
     category?: string,
     entities?: string[],
     sortBy: SortColumn = 'created_at',
-    sortOrder: SortOrder = 'desc'
+    sortOrder: SortOrder = 'desc',
+    createdAfter?: string
 ): Promise<MessagesResponse> {
     const params = new URLSearchParams();
 
@@ -35,6 +36,10 @@ export async function fetchMessages(
 
     if (entities && entities.length > 0) {
         entities.forEach(entity => params.append('entities', entity));
+    }
+
+    if (createdAfter) {
+        params.append('created_after', createdAfter);
     }
 
     params.append('sort_by', sortBy);

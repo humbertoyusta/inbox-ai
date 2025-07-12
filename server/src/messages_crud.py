@@ -50,6 +50,9 @@ async def get_messages(
     entities: Optional[List[str]] = Query(
         None, title="Entities filter", description="Return only messages containing all of these entities"
     ),
+    created_after: Optional[str] = Query(
+        None, title="Created after filter", description="Return only messages created after this datetime (ISO format)"
+    ),
     sort_by: Literal["created_at", "updated_at", "id", "source", "category"] = Query(
         "created_at", title="Sort column", description="Column to sort by"
     ),
@@ -63,6 +66,12 @@ async def get_messages(
             where["category"] = category
         if entities:
             where["entities"] = {"has_every": entities}
+        if created_after:
+            try:
+                created_after_dt = datetime.fromisoformat(created_after.replace('Z', '+00:00'))
+                where["created_at"] = {"gte": created_after_dt}
+            except ValueError:
+                raise HTTPException(status_code=400, detail="Invalid datetime format for created_after. Use ISO format.")
 
         messages = await prisma.message.find_many(
             where=where,

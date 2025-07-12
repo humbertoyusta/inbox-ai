@@ -16,12 +16,17 @@ export interface CategoriesResponse {
     categories: string[];
 }
 
+export interface SourcesResponse {
+    sources: string[];
+}
+
 export type SortColumn = 'created_at' | 'updated_at' | 'id' | 'source' | 'category';
 export type SortOrder = 'asc' | 'desc';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
 export async function fetchMessages(
+    source?: string,
     category?: string,
     entities?: string[],
     sortBy: SortColumn = 'created_at',
@@ -29,6 +34,10 @@ export async function fetchMessages(
     createdAfter?: string
 ): Promise<MessagesResponse> {
     const params = new URLSearchParams();
+
+    if (source) {
+        params.append('source', source);
+    }
 
     if (category) {
         params.append('category', category);
@@ -59,6 +68,16 @@ export async function fetchCategories(): Promise<CategoriesResponse> {
 
     if (!response.ok) {
         throw new Error(`Failed to fetch categories: ${response.statusText}`);
+    }
+
+    return response.json();
+}
+
+export async function fetchSources(): Promise<SourcesResponse> {
+    const response = await fetch(`${API_BASE_URL}/v1/sources`);
+
+    if (!response.ok) {
+        throw new Error(`Failed to fetch sources: ${response.statusText}`);
     }
 
     return response.json();

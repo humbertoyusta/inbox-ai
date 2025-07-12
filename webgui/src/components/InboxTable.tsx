@@ -20,12 +20,13 @@ import { ArrowUpward, ArrowDownward } from '@mui/icons-material';
 import { fetchMessages, Message, SortColumn, SortOrder } from '@/api/api';
 
 interface InboxTableProps {
+    selectedSource: string;
     selectedCategory: string;
     selectedEntities: string[];
     selectedDate: Date | null;
 }
 
-export default function InboxTable({ selectedCategory, selectedEntities, selectedDate }: InboxTableProps) {
+export default function InboxTable({ selectedSource, selectedCategory, selectedEntities, selectedDate }: InboxTableProps) {
     const [messages, setMessages] = useState<Message[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -37,6 +38,7 @@ export default function InboxTable({ selectedCategory, selectedEntities, selecte
             setLoading(true);
             setError(null);
             const response = await fetchMessages(
+                selectedSource || undefined,
                 selectedCategory || undefined,
                 selectedEntities.length > 0 ? selectedEntities : undefined,
                 sortBy,
@@ -53,7 +55,7 @@ export default function InboxTable({ selectedCategory, selectedEntities, selecte
 
     useEffect(() => {
         loadMessages();
-    }, [selectedCategory, selectedEntities, selectedDate, sortBy, sortOrder]);
+    }, [selectedSource, selectedCategory, selectedEntities, selectedDate, sortBy, sortOrder]);
 
     const handleSort = (column: SortColumn) => {
         if (sortBy === column) {

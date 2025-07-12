@@ -12,6 +12,7 @@ import FilterBar from '@/components/FilterBar';
 import InboxTable from '@/components/InboxTable';
 
 export default function Home() {
+    const [selectedSource, setSelectedSource] = useState<string>('');
     const [selectedCategory, setSelectedCategory] = useState<string>('');
     const [selectedEntities, setSelectedEntities] = useState<string[]>([]);
     const [selectedDate, setSelectedDate] = useState<Date | null>(null);
@@ -28,15 +29,18 @@ export default function Home() {
 
             <Container maxWidth="xl" sx={{ mt: 3 }}>
                 <FilterBar
+                    selectedSource={selectedSource}
                     selectedCategory={selectedCategory}
                     selectedEntities={selectedEntities}
                     selectedDate={selectedDate}
+                    onSourceChange={setSelectedSource}
                     onCategoryChange={setSelectedCategory}
                     onEntitiesChange={setSelectedEntities}
                     onDateChange={setSelectedDate}
                 />
 
                 <InboxTable
+                    selectedSource={selectedSource}
                     selectedCategory={selectedCategory}
                     selectedEntities={selectedEntities}
                     selectedDate={selectedDate}

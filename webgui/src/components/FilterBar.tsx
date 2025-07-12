@@ -20,46 +20,59 @@ import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { Dayjs } from 'dayjs';
-import { fetchCategories } from '@/api/api';
+import { fetchCategories, fetchSources } from '@/api/api';
 
 interface FilterBarProps {
+    selectedSource: string;
     selectedCategory: string;
     selectedEntities: string[];
     selectedDate: Date | null;
+    onSourceChange: (source: string) => void;
     onCategoryChange: (category: string) => void;
     onEntitiesChange: (entities: string[]) => void;
     onDateChange: (date: Date | null) => void;
 }
 
 export default function FilterBar({
+    selectedSource,
     selectedCategory,
     selectedEntities,
     selectedDate,
+    onSourceChange,
     onCategoryChange,
     onEntitiesChange,
     onDateChange,
 }: FilterBarProps) {
+    const [sources, setSources] = useState<string[]>([]);
     const [categories, setCategories] = useState<string[]>([]);
     const [entityInput, setEntityInput] = useState('');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        const loadCategories = async () => {
+        const loadData = async () => {
             try {
                 setError(null);
-                const response = await fetchCategories();
-                setCategories(response.categories);
+                const [sourcesResponse, categoriesResponse] = await Promise.all([
+                    fetchSources(),
+                    fetchCategories()
+                ]);
+                setSources(sourcesResponse.sources);
+                setCategories(categoriesResponse.categories);
             } catch (error) {
-                console.error('Failed to load categories:', error);
-                setError('Failed to load categories. Please check if the API server is running.');
+                console.error('Failed to load filter data:', error);
+                setError('Failed to load filter data. Please check if the API server is running.');
             } finally {
                 setLoading(false);
             }
         };
 
-        loadCategories();
+        loadData();
     }, []);
+
+    const handleSourceChange = (event: SelectChangeEvent) => {
+        onSourceChange(event.target.value);
+    };
 
     const handleCategoryChange = (event: SelectChangeEvent) => {
         onCategoryChange(event.target.value);
@@ -105,6 +118,25 @@ export default function FilterBar({
                     borderRadius: 1,
                     marginBottom: 2
                 }}>
+                    <FormControl variant="outlined" size="small" sx={{ minWidth: 200 }}>
+                        <InputLabel>Source</InputLabel>
+                        <Select
+                            value={selectedSource}
+                            onChange={handleSourceChange}
+                            label="Source"
+                            disabled={loading}
+                        >
+                            <MenuItem value="">
+                                <em>All Sources</em>
+                            </MenuItem>
+                            {sources.map((source) => (
+                                <MenuItem key={source} value={source}>
+                                    {source}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
+
                     <FormControl variant="outlined" size="small" sx={{ minWidth: 200 }}>
                         <InputLabel>Category</InputLabel>
                         <Select

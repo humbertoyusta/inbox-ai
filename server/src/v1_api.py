@@ -16,18 +16,20 @@ async def lifespan(app: FastAPI):
 
     await prisma.disconnect()
 
-app = FastAPI(
-    title="Inbox AI Server",
-    version="0.1.0",
-    lifespan=lifespan
-)
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title="Inbox AI Server",
+        version="0.1.0",
+        lifespan=lifespan
+    )
 
-app.include_router(messages_router)
+    app.include_router(messages_router)
+    return app
 
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(
-        "v1_api:app",
+        "v1_api:create_app",
         host="0.0.0.0",
         port=int(os.getenv("PORT", "8000")),
         reload=True,

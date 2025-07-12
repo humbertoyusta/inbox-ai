@@ -1,5 +1,5 @@
+import asyncio
 import os
-import time
 import pickle
 import logging
 import base64
@@ -7,10 +7,13 @@ import traceback
 from typing import List, Dict, Set, Optional
 from datetime import datetime, timedelta
 
+from dotenv import load_dotenv
 from google.auth.transport.requests import Request
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
+
+from messages_crud import preprocess_and_store_message
 
 SCOPES = ['https://www.googleapis.com/auth/gmail.readonly']
 
@@ -148,7 +151,7 @@ class GmailWatcher:
         print(f"🕐 Processed at: {email_data['timestamp']}")
         print("="*60 + "\n")
 
-    def watch_for_new_emails(self, poll_interval: int = POLL_INTERVAL):
+    async def watch_for_new_emails(self, poll_interval: int = POLL_INTERVAL):
         logger.info(f"Starting Gmail watcher with {poll_interval} second polling interval...")
 
         self.get_gmail_service()
@@ -165,6 +168,7 @@ class GmailWatcher:
                     email_data = self.get_message_details(msg_id)
                     if email_data:
                         self.print_email_to_console(email_data)
+                        await preprocess_and_store_message("GMAIL", email_data['body'])
                         self.seen_messages.add(msg_id)
 
                 if new_message_ids:
@@ -172,11 +176,12 @@ class GmailWatcher:
             except HttpError:
                 logger.error(f"Error while processing emails:\n{traceback.format_exc()}")
 
-            time.sleep(poll_interval)
+            await asyncio.sleep(poll_interval)
 
-def main():
+async def main():
+    load_dotenv()
     watcher = GmailWatcher()
-    watcher.watch_for_new_emails()
+    await watcher.watch_for_new_emails()
 
 if __name__ == '__main__':
-    main()
+    asyncio.run(main())

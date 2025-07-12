@@ -24,6 +24,9 @@ class MessagesResponse(BaseModel):
 class CategoriesResponse(BaseModel):
     categories: List[str]
 
+class SourcesResponse(BaseModel):
+    sources: List[str]
+
 
 async def preprocess_and_store_message(source: str, content: str, category: str, entities: list[str]) -> int:
     message = await prisma.message.create(
@@ -41,9 +44,12 @@ async def preprocess_and_store_message(source: str, content: str, category: str,
     "/v1/messages",
     response_model=MessagesResponse,
     summary="List messages",
-    description="Get a list of messages, optionally filter by category and/or entities."
+    description="Get a list of messages, optionally filter by source, category and/or entities."
 )
 async def get_messages(
+    source: Optional[str] = Query(
+        None, title="Source filter", description="Return only messages from this source"
+    ),
     category: Optional[str] = Query(
         None, title="Category filter", description="Return only messages in this category"
     ),
@@ -62,6 +68,8 @@ async def get_messages(
 ):
     try:
         where = {}
+        if source:
+            where["source"] = source
         if category:
             where["category"] = category
         if entities:
@@ -100,3 +108,19 @@ async def get_categories():
     except Exception:
         raise HTTPException(status_code=500, detail=traceback.format_exc())
 
+
+@router.get(
+    "/v1/sources",
+    response_model=SourcesResponse,
+    summary="List sources",
+    description="Get a list of unique message sources."
+)
+async def get_sources():
+    try:
+        raw = await prisma.message.find_many(
+            distinct=["source"]
+        )
+        sources = sorted(item.source for item in raw)
+        return SourcesResponse(sources=sources)
+    except Exception:
+        raise HTTPException(status_code=500, detail=traceback.format_exc())
